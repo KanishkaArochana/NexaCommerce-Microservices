@@ -1,0 +1,20 @@
+services:
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notification-service
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8087}:${SERVER_PORT:-8087}"
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8087}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+    networks:
+      - nexacommerce-network
+
+networks:
+  nexacommerce-network:
+    name: nexacommerce-network
+    external: true
