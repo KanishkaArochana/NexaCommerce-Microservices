@@ -7,7 +7,9 @@ import com.nexacommerce.order_service.domain.model.OrderStatus;
 import com.nexacommerce.order_service.domain.model.PaymentMethod;
 import com.nexacommerce.order_service.infrastructure.client.InventoryClient;
 import com.nexacommerce.order_service.infrastructure.client.PaymentClient;
+import com.nexacommerce.order_service.event.OrderPlacedEvent;
 import com.nexacommerce.order_service.infrastructure.persistence.OrderRepository;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -40,6 +42,9 @@ class OrderServiceTest {
 
     @Mock
     private PaymentClient paymentClient;
+
+    @Mock
+    private KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate;
 
     @InjectMocks
     private OrderService orderService;
