@@ -7,6 +7,8 @@ import com.nexacommerce.order_service.domain.model.OrderStatus;
 import com.nexacommerce.order_service.infrastructure.client.InventoryClient;
 import com.nexacommerce.order_service.infrastructure.client.PaymentClient;
 import com.nexacommerce.order_service.infrastructure.persistence.OrderRepository;
+import com.nexacommerce.order_service.event.OrderPlacedEvent;
+import org.springframework.kafka.core.KafkaTemplate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,15 +26,18 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final InventoryClient inventoryClient;
     private final PaymentClient paymentClient;
+    private final KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate;
 
     public OrderService(
             OrderRepository orderRepository,
             InventoryClient inventoryClient,
-            PaymentClient paymentClient
+            PaymentClient paymentClient,
+            KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate
     ) {
         this.orderRepository = orderRepository;
         this.inventoryClient = inventoryClient;
         this.paymentClient = paymentClient;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     // Create a new order with inventory check and payment processing
@@ -92,6 +97,21 @@ public class OrderService {
         }
 
         Order finalOrder = orderRepository.save(savedOrder);
+
+        // 4. Publish OrderPlacedEvent to Kafka topic if order is CONFIRMED
+        if (finalOrder.getStatus() == OrderStatus.CONFIRMED) {
+            OrderPlacedEvent event = new OrderPlacedEvent(
+                    finalOrder.getId(),
+                    finalOrder.getUserId(),
+                    finalOrder.getTotalAmount(),
+                    finalOrder.getStatus().name(),
+                    finalOrder.getOrderDate()
+            );
+
+            log.info("Publishing OrderPlacedEvent to Kafka topic 'order-placed-topic' for orderId: {}", finalOrder.getId());
+            kafkaTemplate.send("order-placed-topic", String.valueOf(finalOrder.getId()), event);
+        }
+
         return toResponse(finalOrder);
     }
 
