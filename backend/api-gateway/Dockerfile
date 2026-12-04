@@ -11,13 +11,13 @@ COPY mvnw pom.xml ./
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 # Download dependencies first to leverage Docker layer caching
-RUN ./mvnw dependency:go-offline -B
+RUN --mount=type=cache,target=/root/.m2 ./mvnw dependency:go-offline -B
 
 # Copy application source code
 COPY src ./src
 
 # Build the executable Spring Boot JAR file (skipping unit tests during container build)
-RUN ./mvnw clean package -DskipTests -B
+RUN --mount=type=cache,target=/root/.m2 ./mvnw clean package -DskipTests -B
 
 
 # Stage 2: Runtime stage (Lightweight JRE for Production)
