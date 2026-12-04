@@ -34,10 +34,20 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION: ${JWT_EXPIRATION}
+
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - default
+      - nexacommerce-network
 
 volumes:
   user_db_data:
     driver: local
+
+networks:
+  nexacommerce-network:
+    name: nexacommerce-network
+    external: true
+
