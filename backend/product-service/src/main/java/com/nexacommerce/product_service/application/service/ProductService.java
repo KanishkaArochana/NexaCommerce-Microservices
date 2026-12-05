@@ -7,6 +7,12 @@ import com.nexacommerce.product_service.domain.model.Product;
 import com.nexacommerce.product_service.infrastructure.persistence.CategoryRepository;
 import com.nexacommerce.product_service.infrastructure.persistence.ProductRepository;
 import com.nexacommerce.product_service.presentation.exception.ResourceNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +21,8 @@ import java.util.List;
 @Service
 @Transactional
 public class ProductService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
@@ -27,6 +35,7 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
+    @CacheEvict(value = "product-lists", allEntries = true)
     public ProductResponse createProduct(ProductRequest request) {
         Category category = categoryRepository.findById(
                 request.categoryId()
@@ -51,10 +60,15 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(
+            value = "product-lists",
+            key = "(#categoryId != null ? #categoryId : 'all') + ':' + (#search != null ? #search.trim().toLowerCase() : 'none')"
+    )
     public List<ProductResponse> findAllProduct(
             Long categoryId,
             String search
     ) {
+        log.info("Cache Miss: Fetching product list from PostgreSQL (categoryId={}, search={})", categoryId, search);
         List<Product> products;
 
         if (categoryId != null) {
@@ -126,7 +140,9 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "products", key = "#id")
     public ProductResponse findByIdProduct(Long id) {
+        log.info("Cache Miss: Fetching product ID {} from PostgreSQL", id);
         Product product = productRepository.findById(id)
                 .filter(Product::isActive)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -141,6 +157,10 @@ public class ProductService {
         return findByIdProduct(id);
     }
 
+    @Caching(
+            put = @CachePut(value = "products", key = "#id"),
+            evict = @CacheEvict(value = "product-lists", allEntries = true)
+    )
     public ProductResponse updateProduct(Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
                 .filter(Product::isActive)
@@ -166,6 +186,10 @@ public class ProductService {
         return toResponse(productRepository.save(product));
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "products", key = "#id"),
+            @CacheEvict(value = "product-lists", allEntries = true)
+    })
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(

@@ -1,0 +1,31 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - nexacommerce-network
+
+  redis-insight:
+    image: redis/redisinsight:2.64
+    container_name: redis-insight
+    restart: unless-stopped
+    ports:
+      - "${REDIS_INSIGHT_PORT}:5540"
+    depends_on:
+      - redis
+    networks:
+      - nexacommerce-network
+
+volumes:
+  redis-data:
+
+networks:
+  nexacommerce-network:
+    name: nexacommerce-network
+    external: true
