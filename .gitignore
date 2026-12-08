@@ -58,3 +58,6 @@ desktop.ini
 # Spring Boot boilerplate documentation
 HELP.md
 **/HELP.md
+
+# Kubernetes Secrets (NEVER COMMIT real secrets)
+k8s/02-secrets.yaml
