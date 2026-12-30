@@ -71,24 +71,24 @@ export default function TrustStrip() {
     return (
         <section
             aria-label="Store benefits"
-            className="rounded-2xl bg-white border border-slate-200/80 shadow-sm px-6 py-4 mb-8"
+            className="rounded-2xl bg-white border border-slate-200/80 shadow-sm px-4 sm:px-6 py-3 sm:py-4 mb-8"
         >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-0 lg:divide-x divide-slate-200/80">
                 {TRUST_ITEMS.map((item, index) => (
                     <div
                         key={item.id}
-                        className={`flex items-center gap-4 py-3 sm:py-1 ${
+                        className={`flex items-center gap-2.5 sm:gap-4 py-1 ${
                             index === 0 ? 'lg:pr-6' : index === TRUST_ITEMS.length - 1 ? 'lg:pl-8' : 'lg:px-8'
-                        } sm:px-6`}
+                        }`}
                     >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50/90">
+                        <div className="flex h-9 w-9 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-blue-50/90">
                             <TrustIcon type={item.icon} />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-sm font-bold text-slate-900 leading-snug">
+                            <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                                 {item.title}
                             </p>
-                            <p className="text-xs sm:text-sm text-slate-500 leading-snug truncate">
+                            <p className="text-[11px] sm:text-sm text-slate-500 leading-snug truncate">
                                 {item.subtitle}
                             </p>
                         </div>

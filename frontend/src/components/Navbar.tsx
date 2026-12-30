@@ -3,11 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, User, Search, ChevronDown, Menu, X } from 'lucide-react';
 
 const categories = [
-    'Laptops & Computers',
-    'Smartphones',
-    'Audio & Headphones',
-    'Wearables',
-    'Accessories',
+  'Laptops',
+  'Smartphones & Accessories',
+  'Audio & Headphones',
+  'Wearables',
+  'Computers & Accessories',
+  'Smart Home',
 ];
 
 export default function Navbar() {

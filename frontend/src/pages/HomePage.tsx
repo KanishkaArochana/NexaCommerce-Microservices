@@ -1,6 +1,7 @@
 import ProductCard, { type ProductItem } from '../features/products/ProductCard';
 import mainBannerImg from '../assets/MainBannerImg.png';
 import TrustStrip from '../components/TrustStrip';
+import ShopByCategory from '../components/ShopByCategory';
 
 const sampleProducts: ProductItem[] = [
     { id: 1, name: 'Wireless Headphones', description: 'High-quality noise-cancelling headphones.', price: 99.99 },
@@ -58,6 +59,9 @@ export default function HomePage() {
 
             {/* Trust Strip */}
             <TrustStrip />
+
+            {/* Shop by Category */}
+            <ShopByCategory />
 
             {/* Featured Products */}
             <h2 id="featured-products" className="text-2xl font-bold text-gray-900 mb-6 scroll-mt-8">
