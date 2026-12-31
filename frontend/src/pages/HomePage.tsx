@@ -1,12 +1,66 @@
+import { Link } from 'react-router-dom';
 import ProductCard, { type ProductItem } from '../features/products/ProductCard';
 import mainBannerImg from '../assets/MainBannerImg.png';
 import TrustStrip from '../components/TrustStrip';
 import ShopByCategory from '../components/ShopByCategory';
+import PromoBanner from '../components/PromoBanner';
+import laptopsImg from '../assets/ShopCategory/Laptops.png';
+import smartphonesImg from '../assets/ShopCategory/Smartphones & Accessories.png';
+import audioImg from '../assets/ShopCategory/Audio & Headphones.png';
+import wearableImg from '../assets/ShopCategory/Wearable.png';
+import smartHomeImg from '../assets/ShopCategory/Smart Home.png';
 
 const sampleProducts: ProductItem[] = [
-    { id: 1, name: 'Wireless Headphones', description: 'High-quality noise-cancelling headphones.', price: 99.99 },
-    { id: 2, name: 'Smart Watch', description: 'Track fitness, heart rate, and notifications.', price: 149.99 },
-    { id: 3, name: 'Mechanical Keyboard', description: 'RGB backlit tactile mechanical keyboard.', price: 79.99 },
+    {
+        id: 1,
+        name: 'Sony WH-1000XM5',
+        price: 279.0,
+        originalPrice: 349.0,
+        image: audioImg,
+        badge: { text: '-20%', variant: 'sale' },
+        rating: 5,
+        reviewCount: 128,
+    },
+    {
+        id: 2,
+        name: 'Smart Watch Series 6',
+        price: 229.0,
+        originalPrice: 269.0,
+        image: wearableImg,
+        badge: { text: '-15%', variant: 'sale' },
+        rating: 4,
+        reviewCount: 94,
+    },
+    {
+        id: 3,
+        name: 'MacBook Air M3 13"',
+        price: 899.0,
+        originalPrice: 1099.0,
+        image: laptopsImg,
+        badge: { text: 'Bestseller', variant: 'bestseller' },
+        rating: 5,
+        reviewCount: 76,
+    },
+    {
+        id: 4,
+        name: 'Smart Security Camera',
+        price: 89.0,
+        originalPrice: 119.0,
+        image: smartHomeImg,
+        badge: { text: 'New', variant: 'new' },
+        rating: 5,
+        reviewCount: 118,
+    },
+    {
+        id: 5,
+        name: 'Galaxy S24 Ultra',
+        price: 1099.0,
+        originalPrice: 1199.0,
+        image: smartphonesImg,
+        badge: { text: 'New', variant: 'bestseller' },
+        rating: 4,
+        reviewCount: 84,
+    },
 ];
 
 export default function HomePage() {
@@ -64,13 +118,43 @@ export default function HomePage() {
             <ShopByCategory />
 
             {/* Featured Products */}
-            <h2 id="featured-products" className="text-2xl font-bold text-gray-900 mb-6 scroll-mt-8">
-                Featured Products
-            </h2>
+            <div className="flex items-center justify-between mb-6 scroll-mt-8" id="featured-products">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    Featured Products
+                </h2>
+                <Link
+                    to="/products"
+                    className="text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-blue-500 hover:text-blue-600 px-3.5 py-1.5 rounded-lg transition-colors"
+                >
+                    View All
+                </Link>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {sampleProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
+                ))}
+            </div>
+
+            {/* Promo Banner */}
+            <PromoBanner />
+
+            {/* Trending Products */}
+            <div className="flex items-center justify-between mb-6 scroll-mt-8" id="trending-products">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    Trending Products
+                </h2>
+                <Link
+                    to="/products"
+                    className="text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-blue-500 hover:text-blue-600 px-3.5 py-1.5 rounded-lg transition-colors"
+                >
+                    View All
+                </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {sampleProducts.map((product) => (
+                    <ProductCard key={`trending-${product.id}`} product={product} />
                 ))}
             </div>
         </div>
